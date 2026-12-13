@@ -1,0 +1,93 @@
+﻿<Window x:Class="ComandasBarra.MainWindow"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:gc="clr-namespace:ComponentesGC;assembly=ComponentesGC"
+        xmlns:local="clr-namespace:ComandasBarra"
+        Title="ComandasBarra - Cafetería IES Gran Capitán" Width="1100" Height="720"
+        Background="#F6F1EA" Closing="Window_Closing">
+
+    <Window.DataContext>
+        <local:ComandaViewModel/>
+    </Window.DataContext>
+    
+    <!-- Definición de filas y columnas -->
+    <Grid Margin="16">
+        <Grid.RowDefinitions>
+            <RowDefinition Height="Auto"/>
+            <RowDefinition Height="*"/>
+        </Grid.RowDefinitions>
+        <Grid.ColumnDefinitions>
+            <ColumnDefinition Width="*"/>
+            <ColumnDefinition Width="320"/>
+        </Grid.ColumnDefinitions>
+        
+        <!-- CABECERA: logo, título y búsqueda -->
+        <DockPanel Grid.Row="0" Grid.ColumnSpan="2" Margin="0,0,0,12">
+            <Image DockPanel.Dock="Left" Source="Assets/gran_capitan.png" Height="48"/>
+            <gc:CampoBusqueda DockPanel.Dock="Right" Width="320" VerticalAlignment="Center" BuscarCommand="{Binding BuscarCommand}"/>
+            <StackPanel Margin="10,0" VerticalAlignment="Center">
+                <TextBlock Text="Cafetería" FontSize="22" FontWeight="Bold"/>
+                <TextBlock Text="IES Gran Capitán · Comandas de barra" Foreground="Gray"/>
+            </StackPanel>
+        </DockPanel>
+
+        <!-- CARTA: una tarjeta por producto -->
+        <DockPanel Grid.Row="1" Grid.Column="0">
+            <TextBlock DockPanel.Dock="Top" Text="Carta" FontSize="18" FontWeight="Bold" Margin="6"/>
+            <ScrollViewer HorizontalScrollBarVisibility="Disabled" VerticalScrollBarVisibility="Auto">
+                <ItemsControl ItemsSource="{Binding Productos}" gc:SelectorCantidad.CantidadCambiada="Carta_CantidadCambiada">
+                    <ItemsControl.ItemsPanel>
+                        <ItemsPanelTemplate>
+                            <UniformGrid Columns="3" VerticalAlignment="Top"/>
+                        </ItemsPanelTemplate>
+                    </ItemsControl.ItemsPanel>
+                    <ItemsControl.ItemTemplate>
+                        <DataTemplate>
+                            <gc:TarjetaProducto Nombre="{Binding Nombre}" Precio="{Binding Precio}" ColorCategoria="{Binding Color}" Imagen="{Binding Imagen}" Cantidad="{Binding Cantidad}"/>
+                        </DataTemplate>
+                    </ItemsControl.ItemTemplate>
+                </ItemsControl>
+            </ScrollViewer>
+        </DockPanel>
+
+        <!-- COMANDA: comensales, líneas, total y registro -->
+        <Border Grid.Row="1" Grid.Column="1" Margin="8,0,0,0" Padding="12"
+                Background="White" CornerRadius="8">
+            <DockPanel>
+
+                <!-- Arriba -->
+                <TextBlock DockPanel.Dock="Top" Text="Comanda" FontSize="18" FontWeight="Bold"/>
+                <Grid DockPanel.Dock="Top" Margin="0,8">
+                    <TextBlock Text="Comensales" VerticalAlignment="Center"/>
+                    <gc:SelectorCantidad x:Name="Comensales" Minimo="1" Maximo="12" Valor="{Binding Comensales}" HorizontalAlignment="Right"/>
+                </Grid>
+
+                <!-- Abajo (de abajo hacia arriba: registro, botón, total) -->
+                <ListBox DockPanel.Dock="Bottom" Height="110" FontFamily="Consolas" FontSize="11" ItemsSource="{Binding Registro}"/>
+                <TextBlock DockPanel.Dock="Bottom" Text="Registro" Foreground="Gray"/>
+                <Button DockPanel.Dock="Bottom" Content="Nueva comanda" Height="44" Margin="0,8"
+                        Click="NuevaComanda_Click"/>
+                <DockPanel DockPanel.Dock="Bottom" Margin="0,8">
+                    <TextBlock DockPanel.Dock="Right" FontSize="22" FontWeight="Bold" Text="{Binding Total, StringFormat=C, ConverterCulture=es-ES}"/>
+                    <StackPanel>
+                        <TextBlock Text="Total" FontWeight="Bold"/>
+                        <TextBlock FontSize="11" Foreground="Gray" Text="{Binding Unidades, StringFormat='{}{0} unidades'}"/>
+                    </StackPanel>
+                </DockPanel>
+
+                <!-- Centro: líneas de la comanda -->
+                <ListBox ItemsSource="{Binding Lineas}" HorizontalContentAlignment="Stretch">
+                    <ListBox.ItemTemplate>
+                        <DataTemplate>
+                            <DockPanel>
+                                <TextBlock DockPanel.Dock="Right" Text="{Binding Subtotal, StringFormat=C, ConverterCulture=es-ES}"/>
+                                <TextBlock Text="{Binding Nombre}"/>
+                            </DockPanel>
+                        </DataTemplate>
+                    </ListBox.ItemTemplate>
+                </ListBox>
+
+            </DockPanel>
+        </Border>
+    </Grid>
+</Window>

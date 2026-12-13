@@ -1,0 +1,15 @@
+﻿<UserControl x:Class="ComponentesGC.SelectorCantidad"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             x:Name="raiz">
+    
+    <StackPanel Orientation="Horizontal">
+        
+        <Button x:Name="BotonMenos" Content="−" Width="40" Height="40" Click="Menos_Click"/>
+        
+        <TextBlock Text="{Binding Valor, ElementName=raiz}" Width="36" TextAlignment="Center"  VerticalAlignment="Center" FontSize="18" FontWeight="Bold"/>
+        
+        <Button x:Name="BotonMas" Content="+" Width="40" Height="40" Click="Mas_Click"/>
+        
+    </StackPanel>
+</UserControl>
